@@ -21,6 +21,9 @@ $(BUILD_DIR)/list.o: src/list.c include/cbrik/list.h | $(BUILD_DIR)
 $(BUILD_DIR)/stack.o: src/stack.c include/cbrik/stack.h include/cbrik/vector.h | $(BUILD_DIR)
 	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
 
+$(BUILD_DIR)/queue.o: src/queue.c include/cbrik/queue.h include/cbrik/list.h | $(BUILD_DIR)
+	$(CC) $(CFLAGS) $(CPPFLAGS) -c $< -o $@
+
 $(BUILD_DIR)/test_vector: tests/test_vector.c $(BUILD_DIR)/libcbrik.a include/cbrik/vector.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) $< -L$(BUILD_DIR) -lcbrik -o $@
 
@@ -30,15 +33,19 @@ $(BUILD_DIR)/test_list: tests/test_list.c $(BUILD_DIR)/libcbrik.a include/cbrik/
 $(BUILD_DIR)/test_stack: tests/test_stack.c $(BUILD_DIR)/libcbrik.a include/cbrik/stack.h
 	$(CC) $(CFLAGS) $(CPPFLAGS) $< -L$(BUILD_DIR) -lcbrik -o $@
 
-test: $(BUILD_DIR)/test_vector $(BUILD_DIR)/test_list $(BUILD_DIR)/test_stack
+$(BUILD_DIR)/test_queue: tests/test_queue.c $(BUILD_DIR)/libcbrik.a include/cbrik/queue.h
+	$(CC) $(CFLAGS) $(CPPFLAGS) $< -L$(BUILD_DIR) -lcbrik -o $@
+
+test: $(BUILD_DIR)/test_vector $(BUILD_DIR)/test_list $(BUILD_DIR)/test_stack $(BUILD_DIR)/test_queue
 	./$(BUILD_DIR)/test_vector
 	./$(BUILD_DIR)/test_list
 	./$(BUILD_DIR)/test_stack
+	./$(BUILD_DIR)/test_queue
 
 clean:
 	rm -rf $(BUILD_DIR)
 
 
-$(BUILD_DIR)/libcbrik.a: $(BUILD_DIR)/vector.o $(BUILD_DIR)/list.o $(BUILD_DIR)/stack.o
+$(BUILD_DIR)/libcbrik.a: $(BUILD_DIR)/vector.o $(BUILD_DIR)/list.o $(BUILD_DIR)/stack.o $(BUILD_DIR)/queue.o
 	$(AR) $(ARFLAGS) $@ $^
 
